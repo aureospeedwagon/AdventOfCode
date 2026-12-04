@@ -28,7 +28,7 @@ chunkArray = (arr, l) => {
     let newArr = [...arr]
     let chunks = []
     while (newArr.length > 0) {
-        const chunk = newArr.splice(0,l);
+        const chunk = newArr.splice(0, l);
         chunks.push(chunk);
     }
     return chunks;
@@ -51,7 +51,7 @@ barcodeSolver = inp => {
 
         let good = true;
         for (let j = 0; j < i; j++) {
-            let elements = chunks.map(chunk=> chunk[j] ?? '?').filter(x => x && x !== '?');
+            let elements = chunks.map(chunk => chunk[j] ?? '?').filter(x => x && x !== '?');
             // console.log('e', elements)
             let colorset = new Set(elements);
             // console.log('cs', colorset)
@@ -64,7 +64,7 @@ barcodeSolver = inp => {
             return i;
         }
 
-        
+
     }
     return inp.length
 
@@ -79,4 +79,37 @@ final = inp => {
     return sum(vals);
 }
 
-final(smallInput);
+// final(smallInput);
+
+
+// part 2
+
+const smallInputPart2 = `rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r`;
+
+
+removeNewLines = inp => {
+    const arr = [...inp]
+    const filtered =  arr.filter(x => x !== '\n');
+    return filtered;
+};
+
+final2 = inp => {
+    const barcode = removeNewLines(inp);
+    const val = barcodeSolver(barcode);
+    return val;
+}
+
+final2(smallInputPart2);
