@@ -10,6 +10,10 @@ buttonStar = (inp, A, _B) => inp * A;
 buttonSlash = (inp, A, _B) => Math.floor(inp / A);
 buttonBackspace = (inp, _A, _B) => Math.floor(inp / 10);
 buttonArrow = (inp, A, B) => Number(String(inp).replaceAll(String(A), String(B)));
+
+
+// octal conversion is built into JS. Number.toString() takes in a radix
+// I knew something like this existed but I couldn't remember when I was doing this
 buttonOct = (inp, _A, _B) => {
 
     if (inp > 31768 * 8) {
@@ -102,6 +106,9 @@ final = inp => {
 
 // part 2, probably recursive solution
 
+
+
+// defintely could have wrapped these in some kinda potential output fucntion, but didn't feel like it.
 buttonA2 = (inp, A, _B) => {
 
     const potentialOutput = inp * 10 + A;
