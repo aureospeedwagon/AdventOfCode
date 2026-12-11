@@ -6,6 +6,16 @@ parseRow = inp => {
     return inp.split(``);
 };
 
+chunkArray = (arr, l) => {
+    let newArr = [...arr]
+    let chunks = []
+    while (newArr.length > 0) {
+        const chunk = newArr.splice(0, l);
+        chunks.push(chunk);
+    }
+    return chunks;
+}
+
 padArray = inp => {
     parsed = parseRows(inp)
     padded = parsed.map(x => ['.', ...x, '.'])

@@ -60,15 +60,15 @@ applyRule = (acc, rules) => {
 
     let conditionPassed = false;
     if (conditionRule) {
-        console.log('checking condition')
+        // console.log('checking condition')
         conditionPassed = checkCondition(acc, conditionRule);
     } else {
-        console.log('skipping condition')
+        // console.log('skipping condition')
         conditionPassed = true;
     }
 
     if (conditionPassed) {
-        console.log('passed')
+        // console.log('passed')
         return applyActionRule(acc, actionRule)
     } else {
         return acc;
@@ -88,10 +88,10 @@ checkCondition = (acc, conditionRule) => {
 
 applyActionRule = (acc, actionRule) => {
     if (actionRule.type === PLUS) {
-        console.log('adding');
+        // console.log('adding');
         return acc + actionRule.value;
     } else if (actionRule.type === MINUS) {
-        console.log('subtracting');
+        // console.log('subtracting');
         return actionRule.value - acc;
     } else {
         throw Error("bad action - shouldn't have gotten here")
@@ -104,12 +104,152 @@ final = (inp, acc) => {
 
     let currentAcc = acc;
     parsed.forEach((rules, ri) => {
-        console.log(rules)
+        // console.log(rules)
         currentAcc = applyRule(currentAcc, rules);
-        console.log(ri, currentAcc);
+        // console.log(ri, currentAcc);
     })
 
     return currentAcc
 }
 
-final(smallInput, 2026);
+// final(smallInput, 2026);
+
+// part 2 ------------------------------------
+
+unapplyRule = (currentAccs, rules) => {
+    const [actionRule, conditionRule] = rules;
+    const potentialPreviousValues = currentAccs.map(acc => {
+
+
+        const ppv = getPotentialPreviousValue(acc, actionRule);
+        if (conditionRule) {
+            let prevs = [];
+            if (applyRule(ppv, rules) !== ppv) {
+                prevs.push(ppv);
+            }
+            if (applyRule(acc, rules) === acc) {
+                prevs.push(acc)
+            }
+            return prevs;
+        } else {
+            return [ppv]
+        }
+
+    });
+
+    // console.log('ppv', potentialPreviousValues)
+    return Array.from(new Set(potentialPreviousValues.flat()));
+}
+
+getPotentialPreviousValue = (acc, actionRule) => {
+
+    if (actionRule.type === PLUS) {
+        // console.log('un-adding');
+        return acc - actionRule.value;
+    } else if (actionRule.type === MINUS) {
+        // console.log('un-subtracting');
+        return actionRule.value - acc;
+    } else {
+        throw Error("bad action - shouldn't have gotten here")
+    }
+}
+
+// reduceRules = (parsed) => {
+
+//     const compressed = parsed.reduce((acc, currentRule, ri) => {
+//         // console.log('acc', acc.map(x => JSON.stringify(x)).join('\n'))
+//         const prevRule = acc?.at(-1);
+
+//         let curr = JSON.parse(JSON.stringify(currentRule));
+
+//         if (!prevRule) {
+//             acc.push(curr);
+//             return acc;
+//         }
+
+//         if (curr[1] && !prevRule[1]) {
+
+//             // console.log(JSON.stringify(curr), JSON.stringify(prev));
+
+//             if (prevRule[0]?.type === PLUS && curr[0].type === PLUS) {
+//                 // console.log('++')
+//                 // curr[0].value += prevRule[0].value
+//                 curr[1].value -= prevRule[0].value
+//             } else if (prevRule[0]?.type === MINUS && curr[0].type === MINUS) {
+//                 // console.log('--')
+//                 // curr[0].value = curr[0].value - prevRule[0].value;
+//                 // curr[0].type = PLUS;
+//                 curr[1].value = prevRule[0].value - curr[1].value;
+//                 curr[1].type = curr[1].type === GREATER_THAN ? LESS_THAN : GREATER_THAN;
+//             } else if (prevRule[0]?.type === PLUS && curr[0].type === MINUS) {
+//                 // console.log('+-')
+//                 // curr[0].value = curr[0].value - prevRule[0].value;
+//                 // curr[0].type = MINUS;
+//                 curr[1].value -= prevRule[0].value
+//             } else if (prevRule[0]?.type === MINUS && curr[0].type === PLUS) {
+//                 // console.log('-+')
+//                 // curr[0].value = curr[0].value + prevRule[0].value;
+//                 // curr[0].type = MINUS;
+//                 curr[1].value = prevRule[0].value - curr[1].value;
+//                 curr[1].type = curr[1].type === GREATER_THAN ? LESS_THAN : GREATER_THAN;
+//             }
+//             // acc = acc.slice(0, -1);
+//             acc.push(curr);
+//             return acc;
+//         } else {
+//             if (!prevRule[1]) {
+//                 // console.log('pr', prevRule);
+//                 if (prevRule[0]?.type === PLUS && curr[0].type === PLUS) {
+//                     // console.log('++')
+//                     prevRule[0].value += curr[0].value
+//                 } else if (prevRule[0]?.type === MINUS && curr[0].type === MINUS) {
+//                     // console.log('--')
+//                     prevRule[0].value = curr[0].value - prevRule[0].value;
+//                     prevRule[0].type = PLUS;
+//                 } else if (prevRule[0]?.type === PLUS && curr[0].type === MINUS) {
+//                     // console.log('+-')
+//                     prevRule[0].value = curr[0].value - prevRule[0].value;
+//                     prevRule[0].type = MINUS;
+//                 } else if (prevRule[0]?.type === MINUS && curr[0].type === PLUS) {
+//                     // console.log('-+')
+//                     prevRule[0].value = curr[0].value + prevRule[0].value;
+//                     prevRule[0].type = MINUS;
+//                 }
+
+//                 acc = acc.slice(0, -1);
+//                 acc.push(prevRule);
+//                 return acc;
+//             } else {
+//                 // console.log('nah')
+//                 acc.push(curr)
+//             }
+//         }
+
+//         return acc;
+
+//     }, [])
+
+//     return compressed;
+// }
+
+
+
+final2 = (inp, acc) => {
+    const parsed = parseRows(inp);
+    // let reduced = reduceRules(parsed);
+    // console.log('reduced', reduced)
+
+    let currentAccs = [acc];
+    parsed.toReversed().forEach((rules, ri) => {
+        // console.log(rules)
+        currentAccs = unapplyRule(currentAccs, rules);
+        console.log(ri, currentAccs);
+    })
+
+    return Array.from(new Set(currentAccs))
+        .filter(x => final(inp, x) === 2026)
+        .toSorted();
+}
+
+final2(smallInput, 2026);
+
